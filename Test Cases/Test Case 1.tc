@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>Login User with incorrect email and password</description>
+   <name>Test Case 1</name>
+   <tag></tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>30b0020a-9245-49da-bdd6-0a4919967490</testCaseGuid>
+</TestCaseEntity>
