@@ -20,7 +20,7 @@ import org.openqa.selenium.By
 import org.openqa.selenium.By.ByXPath
 import org.openqa.selenium.Keys as Keys
 
-//Step 1: Launch browser
+////Step 1: Launch browser
 WebUI.openBrowser('http://automationexercise.com')
 
 //Step 2: Navigate to the url
@@ -47,9 +47,5 @@ WebUI.click(findTestObject('Object Repository/Login Page/button_Login'))
 //Step 8: Verify error 'Your email or password is incorrect!' is visible
 WebUI.verifyElementVisible(findTestObject('Object Repository/Login Page/label_Login Fail'))
 
-WebUI.closeBrowser()
 
-//@TearDown
-//def onFaillure() {
-//	WebUI.closeBrowser()
-//}
+WebUI.closeBrowser()
