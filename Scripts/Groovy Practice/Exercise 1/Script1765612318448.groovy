@@ -16,88 +16,69 @@ import com.kms.katalon.core.webui.keyword.WebUiBuiltInKeywords as WebUI
 import com.kms.katalon.core.windows.keyword.WindowsBuiltinKeywords as Windows
 import internal.GlobalVariable as GlobalVariable
 import org.openqa.selenium.Keys as Keys
-import org.apache.poi.xssf.usermodel.XSSFWorkbook
-import java.nio.file.Files
-import java.nio.file.Paths
-import java.text.SimpleDateFormat
-import groovy.json.JsonOutput
-import org.apache.poi.ss.usermodel.CellType
-import org.apache.poi.ss.usermodel.Row
+import org.apache.poi.xssf.usermodel.XSSFWorkbook as XSSFWorkbook
+import java.nio.file.Files as Files
+import java.nio.file.Paths as Paths
+import java.text.SimpleDateFormat as SimpleDateFormat
+import groovy.json.JsonOutput as JsonOutput
+import models.Employee as Employee
+import services.EmployeeServices as EmployeeServices
+import services.ExchangeServices as ExchangeServices
+import utils.JsonUtil as JsonUtil
+import org.apache.poi.ss.usermodel.CellType as CellType
+import org.apache.poi.ss.usermodel.Row as Row
 
-class Employee {
-    String name
-    String position
-    String office
-    Integer age
-    Date startDate
-    BigDecimal salary
-	
-	@Override
-	String toString() {
-		return """Employee(
-  name=$name,
-  position=$position,
-  office=$office,
-  age=$age,
-  startDate=$startDate,
-  salary=$salary
-)"""
-	}
-}
 
-def excelPath = "../../Downloads/Data.xlsx"
-InputStream is = Files.newInputStream(Paths.get(excelPath))
-XSSFWorkbook workbook = new XSSFWorkbook(is)
+def excelPath = '../../Downloads/Data.xlsx'
 
-def sheet1 = workbook.getSheet("employee")
+String sheet1 = 'employee'
+String sheet2 ='exchange rate'
 
-def sheet2 = workbook.getSheet("exchange rate")
+List<Employee> employeeList = JsonUtil.readEmployeeFromExcel(excelPath, sheet1)
+BigDecimal rate = JsonUtil.getUsdToVndRate(excelPath)
 
-List<Employee> employees = []
+EmployeeServices empService = new EmployeeServices()
+ExchangeServices exchService = new ExchangeServices()
 
-(1..sheet1.lastRowNum).each {
-    i ->
-        def row = sheet1.getRow(i)
-        if (!row) return
-//		row.cellIterator().each { cell ->
-//			employees << new Employee(
-//				name: row.getCell(0).toString(),
-//				position: row.getCell(1).toString(),
-//				office: row.getCell(2).toString(),
-//
-//				age: row.getCell(3)?.numericCellValue?.intValue(),
-//				startDate: row.getCell(4)?.getDateCellValue(),
-//				salary: row.getCell(5)?.numericCellValue
-//		)		
-//		}
-//		
-		row.cellIterator(){
-			employees << new Employee(
-				name: row.getCell(0)?.toString(),
-				position: row.getCell(1)?.toString(),
-				office: row.getCell(2)?.toString(),
-				age: row.getCell(3)?.numericCellValue?.intValue(),
-				startDate: row.getCell(4)?.dateCellValue,
-				salary: row.getCell(5)?.numericCellValue
-			)
-		}
-		
-		
-       
-}
+//// Print Bradley Salary
+def cau1 = empService.getSalaryByName(employeeList, 'Bradley')
+println("Bradley's Salary")
+JsonUtil.toJson(cau1)
 
-// Print Bradley Salary
-//employees.each { emp ->
-//	if (emp.name?.contains("Bradley")) {
-//		println emp
-//	}
-//}
 
-//employees.each { emp ->
-//    println emp
-//}
-//
-//
-println JsonOutput.prettyPrint(
-	JsonOutput.toJson(employees)
-)
+////People with Salary > $400
+List<Employee> cau2 = empService.salaryGreaterThan(employeeList, 400)
+println("People with Salary > 400")
+JsonUtil.toJson(cau2)
+
+
+////First 3 people with office in Tokyo
+List<Employee> cau3 = empService.topNFromOffice(employeeList, 3, "Tokyo")
+println("First 3 people with office in Tokyo")
+JsonUtil.toJson(cau3)
+
+
+////People <= 40 years old
+List<Employee> cau4 = empService.youngerThanOrEqualTo(employeeList, 40)
+println("People <= 40 years old")
+JsonUtil.toJson(cau4)
+
+
+////People with the number 3 in their age
+List<Employee> cau5 = empService.ageContainsNum(employeeList, "3")
+println("People with the number 3 in their age")
+JsonUtil.toJson(cau5)
+
+
+////People with start date from 1/1/2011 onwards
+List<Employee> cau6 = empService.startDateFromAndOnwards(employeeList, "1/1/2011")
+println("People with start date from 1/1/2011 onwards")
+JsonUtil.toJson(cau6)
+
+
+////People with position as Accountant or Software Engineer and salary < 5 million VND
+String[] posFilter = ["Accountant", "Software Engineer"]
+List<Employee> cau7 = empService.getEmpByPositionAndSalaryBelow(employeeList, posFilter, rate, 5000000)
+println("People with position as Accountant or Software Engineer and salary < 5 million VND")
+JsonUtil.toJson(cau7)
+
